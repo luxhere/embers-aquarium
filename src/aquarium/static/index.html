@@ -81,6 +81,18 @@ function render(frame) {
     node.style.color=fish.color; node.innerHTML=`◀●<span>${fish.name}</span>`; water.appendChild(node);
   }
 }
+async function restoreTank() {
+  try {
+    const tanks = await request('/api/tanks');
+    if (!tanks.length) return;
+    const tank = tanks[0];
+    tankId = tank.id;
+    tankName.value = tank.name;
+    const frame = await request(`/api/tanks/${tankId}/frames/latest`);
+    status.textContent = `${tank.name}, moment ${frame.tick}. The water remembered.`;
+    render(frame);
+  } catch (error) { status.textContent = error.message; }
+}
 setInterval(async () => {
   if (!tankId) return;
   try {
@@ -89,4 +101,5 @@ setInterval(async () => {
     render(frame);
   } catch (error) { status.textContent = error.message; }
 }, 1000);
+restoreTank();
 </script></body></html>
