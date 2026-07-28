@@ -61,7 +61,7 @@ async function createTank() {
 async function addFish() {
   if(!tankId) return status.textContent='Create the water first.';
   try {
-    await request(`/api/tanks/${tankId}/fish`, {method:'POST', body:JSON.stringify({name:fishName.value, color:'copper-red'})});
+    await request(`/api/tanks/${tankId}/fish`, {method:'POST', body:JSON.stringify({name:fishName.value})});
     status.textContent=`${fishName.value} is in the water.`;
     render(await request(`/api/tanks/${tankId}/frames/latest`));
   } catch(error) { status.textContent=error.message; }

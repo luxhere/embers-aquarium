@@ -1,5 +1,23 @@
-from aquarium.models import FishCreate, TankCreate
+from aquarium.models import FishCreate, TankCreate, color_for_fish
 from aquarium.store import JsonStore
+
+
+def test_ember_is_always_copper_red():
+    assert color_for_fish("Ember") == "#d76545"
+    assert FishCreate(name="Ember").color == "#d76545"
+
+
+def test_fish_names_receive_stable_valid_colors():
+    first = FishCreate(name="Spark").color
+    second = FishCreate(name="Spark").color
+
+    assert first == second
+    assert first.startswith("#")
+    assert len(first) == 7
+
+
+def test_poetic_color_names_are_translated_to_css():
+    assert FishCreate(name="Ash", color="copper-red").color == "#d76545"
 
 
 def test_json_store_survives_restart(tmp_path):

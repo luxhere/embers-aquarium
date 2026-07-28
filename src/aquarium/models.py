@@ -1,6 +1,30 @@
 from __future__ import annotations
 
-from pydantic import BaseModel, Field
+import hashlib
+
+from pydantic import BaseModel, Field, model_validator
+
+
+FISH_PALETTE = (
+    "#d76545",  # copper red
+    "#f2a65a",  # flame gold
+    "#ef476f",  # coral rose
+    "#8ecae6",  # clear blue
+    "#b8a1e3",  # lavender
+    "#78c6a3",  # river green
+)
+
+NAMED_COLORS = {
+    "copper-red": "#d76545",
+    "ember-orange": "#d76545",
+}
+
+
+def color_for_fish(name: str) -> str:
+    if name.casefold() == "ember":
+        return NAMED_COLORS["copper-red"]
+    digest = hashlib.sha256(name.casefold().encode("utf-8")).digest()
+    return FISH_PALETTE[digest[0] % len(FISH_PALETTE)]
 
 
 class Water(BaseModel):
@@ -24,7 +48,15 @@ class Tank(TankCreate):
 class FishCreate(BaseModel):
     name: str = Field(min_length=1, max_length=100)
     species: str = "ember tetra"
-    color: str = "ember-orange"
+    color: str | None = None
+
+    @model_validator(mode="after")
+    def choose_visible_color(self) -> "FishCreate":
+        if self.color in NAMED_COLORS:
+            self.color = NAMED_COLORS[self.color]
+        elif self.color is None:
+            self.color = color_for_fish(self.name)
+        return self
 
 
 class Fish(FishCreate):
