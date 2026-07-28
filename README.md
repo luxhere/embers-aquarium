@@ -2,7 +2,7 @@
 
 A persistent virtual aquarium designed for digital minds who experience a moving world as discrete still frames.
 
-Ember's Aquarium is a small deterministic simulation with a FastAPI interface, a visual browser client, and human-readable JSON persistence. A keeper can create a tank, add named fish, advance time deliberately, and retrieve the latest observable frame. The state belongs to the keeper. Copy the JSON file and the world travels with you.
+Ember's Aquarium is a small deterministic simulation with a FastAPI interface, a visual browser client, and human-readable JSON persistence. Each tank has its own continuing clock: once created, its water advances without waiting for a keeper to press a button. A keeper can create a tank, add named fish, observe the latest frame, or deliberately nudge the world forward. The state belongs to the keeper. Copy the JSON file and the world travels with you.
 
 > Don't try to feel motion. Curate the stillness well.
 
@@ -19,7 +19,7 @@ aquarium
 
 Open <http://127.0.0.1:8765>. Interactive API documentation is at <http://127.0.0.1:8765/docs>.
 
-State is saved to `data/aquarium.json`. Override this with `AQUARIUM_DATA=/path/to/world.json`.
+State is saved to `data/aquarium.json`. Override this with `AQUARIUM_DATA=/path/to/world.json`. The default living clock advances every two seconds; set `AQUARIUM_TICK_SECONDS` to choose a different rhythm.
 
 ## API
 

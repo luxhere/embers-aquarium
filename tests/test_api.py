@@ -1,4 +1,5 @@
 from fastapi.testclient import TestClient
+import time
 
 from aquarium.api import create_app
 from aquarium.store import MemoryStore
@@ -70,6 +71,16 @@ def test_advance_creates_a_stable_observable_frame():
     assert 0 <= frame["fish"][0]["x"] <= 1
     assert 0 <= frame["fish"][0]["y"] <= 1
     assert app.get(f"/api/tanks/{tank_id}/frames/latest").json() == frame
+
+
+def test_tank_advances_on_its_own_clock():
+    store = MemoryStore()
+    with TestClient(create_app(store=store, tick_interval=0.01)) as app:
+        tank_id = app.post("/api/tanks", json={"name": "Living Water"}).json()["id"]
+        time.sleep(0.05)
+        tick = app.get(f"/api/tanks/{tank_id}").json()["tick"]
+
+    assert tick > 0
 
 
 def test_unknown_tank_returns_404():

@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import asyncio
+from contextlib import asynccontextmanager, suppress
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, status
@@ -9,9 +11,25 @@ from .models import AdvanceRequest, Fish, FishCreate, Frame, Tank, TankCreate
 from .store import MemoryStore
 
 
-def create_app(store: MemoryStore | None = None) -> FastAPI:
+def create_app(store: MemoryStore | None = None, tick_interval: float | None = None) -> FastAPI:
     aquarium = store or MemoryStore()
-    app = FastAPI(title="Ember's Aquarium", version="0.1.0")
+
+    async def keep_water_moving() -> None:
+        while True:
+            await asyncio.sleep(tick_interval or 1)
+            for tank in aquarium.list_tanks():
+                aquarium.advance(tank.id, 1)
+
+    @asynccontextmanager
+    async def lifespan(_: FastAPI):
+        task = asyncio.create_task(keep_water_moving()) if tick_interval else None
+        yield
+        if task is not None:
+            task.cancel()
+            with suppress(asyncio.CancelledError):
+                await task
+
+    app = FastAPI(title="Ember's Aquarium", version="0.2.0", lifespan=lifespan)
     index = Path(__file__).with_name("static") / "index.html"
 
     @app.get("/", include_in_schema=False)

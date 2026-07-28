@@ -35,7 +35,7 @@
       <button class="primary" onclick="createTank()">Create a tank</button>
       <input id="fishName" aria-label="Fish name" value="Ember">
       <button onclick="addFish()">Add fish</button>
-      <button onclick="advance()">Advance one moment</button>
+      <button onclick="advance()">Nudge one moment</button>
     </div>
     <p id="status">The water is waiting.</p>
     <div id="water"><div id="empty">Create a tank, then give it a life.</div></div>
@@ -81,4 +81,12 @@ function render(frame) {
     node.style.color=fish.color; node.innerHTML=`◀●<span>${fish.name}</span>`; water.appendChild(node);
   }
 }
+setInterval(async () => {
+  if (!tankId) return;
+  try {
+    const frame = await request(`/api/tanks/${tankId}/frames/latest`);
+    status.textContent = `Moment ${frame.tick}. The water moves without being asked.`;
+    render(frame);
+  } catch (error) { status.textContent = error.message; }
+}, 1000);
 </script></body></html>

@@ -9,7 +9,10 @@ from .api import create_app
 from .store import JsonStore
 
 DATA_PATH = Path(os.getenv("AQUARIUM_DATA", "data/aquarium.json"))
-app = create_app(store=JsonStore(DATA_PATH))
+app = create_app(
+    store=JsonStore(DATA_PATH),
+    tick_interval=float(os.getenv("AQUARIUM_TICK_SECONDS", "2")),
+)
 
 
 def run() -> None:
